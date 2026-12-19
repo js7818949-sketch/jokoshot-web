@@ -304,24 +304,25 @@
 </style>
 <style id="jokoshot-holiday-bar">
   #tabs, nav.tabs, .tab-bar { display: none !important; }
-  body > .sleigh-convoy, .app > .sleigh-convoy, main > .sleigh-convoy { display: none !important; }
-
   header { position: relative; z-index: 20; }
 
   .holiday-bar {
     position: relative;
     flex: 0 0 auto;
     margin: 8px 12px 0;
-    height: 60px;
+    height: 62px;
     border-radius: 17px;
     overflow: hidden;
     clip-path: inset(0 round 17px);
     border: 1px solid rgba(125, 211, 252, 0.42);
     background: linear-gradient(100deg, #061428 0%, #0b2642 52%, #14173a 100%);
     box-shadow: 0 8px 22px rgba(2, 6, 23, 0.35);
-    z-index: 5;
+    z-index: 6;
   }
-  .holiday-bar.hidden { display: none !important; }
+  .holiday-bar.event-national {
+    border-color: rgba(248, 113, 113, 0.48);
+    background: linear-gradient(100deg, #2a0a12 0%, #4c0d1b 52%, #1e1b4b 100%);
+  }
 
   #holidayCanvas {
     position: absolute;
@@ -340,78 +341,94 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 12px;
-    pointer-events: none;
+    gap: 8px;
+    padding: 0 10px;
   }
 
   .holiday-pill {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
     padding: 4px 10px 4px 6px;
     border-radius: 999px;
     background: rgba(6, 19, 38, 0.72);
     border: 1px solid rgba(255, 255, 255, 0.16);
     backdrop-filter: blur(5px);
+    min-width: 0;
+    pointer-events: none;
   }
 
-  .tree-svg {
-    width: 28px;
-    height: 32px;
-    flex: 0 0 28px;
-  }
-  .tree-bulb {
-    animation: bulbBlink 1.4s ease-in-out infinite alternate;
-  }
+  .tree-svg { width: 26px; height: 30px; flex: 0 0 26px; }
+  .tree-bulb { animation: bulbBlink 1.4s ease-in-out infinite alternate; }
   .tree-bulb.b2 { animation-delay: 0.45s; }
   .tree-bulb.b3 { animation-delay: 0.9s; }
   @keyframes bulbBlink {
-    0%   { opacity: 0.35; filter: drop-shadow(0 0 1px #fff); }
-    100% { opacity: 1;    filter: drop-shadow(0 0 5px currentColor); }
+    0%   { opacity: 0.35; }
+    100% { opacity: 1; }
   }
 
-  .holiday-copy {
-    display: flex;
-    flex-direction: column;
-    line-height: 1.12;
-  }
+  .holiday-copy { display: flex; flex-direction: column; line-height: 1.12; min-width: 0; }
   .holiday-tag {
     font-size: 9px;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.09em;
     font-weight: 800;
     color: #7dd3fc;
     text-transform: uppercase;
+    white-space: nowrap;
   }
+  .holiday-bar.event-national .holiday-tag { color: #fecaca; }
   #holidayText {
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 800;
     color: #ffffff;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .holiday-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    z-index: 5;
   }
 
   .rider-svg {
-    width: 96px;
-    height: 44px;
-    flex: 0 0 96px;
-    transform-origin: center;
+    width: 78px;
+    height: 40px;
+    flex: 0 0 78px;
+    pointer-events: none;
     animation: riderRunX 9.5s linear infinite;
   }
+  .rider-svg.hidden { display: none; }
   .leg-a { transform-origin: 58px 31px; animation: gallopA 0.36s ease-in-out infinite alternate; }
   .leg-b { transform-origin: 73px 31px; animation: gallopB 0.36s ease-in-out infinite alternate; }
   .santa-bob { animation: santaBob 0.36s ease-in-out infinite alternate; }
   .gift-float { animation: giftBob 1.6s ease-in-out infinite; }
 
   @keyframes riderRunX {
-    0%   { transform: translateX(-115px) scaleX(1); }
-    47%  { transform: translateX(48px) scaleX(1); }
-    50%  { transform: translateX(48px) scaleX(-1); }
-    97%  { transform: translateX(-115px) scaleX(-1); }
-    100% { transform: translateX(-115px) scaleX(1); }
+    0%   { transform: translateX(-85px) scaleX(1); }
+    47%  { transform: translateX(18px) scaleX(1); }
+    50%  { transform: translateX(18px) scaleX(-1); }
+    97%  { transform: translateX(-85px) scaleX(-1); }
+    100% { transform: translateX(-85px) scaleX(1); }
   }
   @keyframes gallopA { from { transform: rotate(-22deg); } to { transform: rotate(24deg); } }
   @keyframes gallopB { from { transform: rotate(24deg); }  to { transform: rotate(-22deg); } }
   @keyframes santaBob  { from { transform: translateY(0); }     to { transform: translateY(-2.2px); } }
   @keyframes giftBob   { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-2.5px); } }
+
+  .holiday-nav-btn {
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(15, 23, 42, 0.72);
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 6px 9px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
 
   main {
     flex: 1 1 auto !important;
@@ -453,11 +470,11 @@
 </div>
   <div class="holiday-stage" id="holidayStage" aria-hidden="true"></div>
 </div>
-<div class="holiday-bar" id="holidayBar" style="display:none" aria-live="polite">
+<div class="holiday-bar" id="holidayBar" aria-live="polite">
   <canvas id="holidayCanvas"></canvas>
   <div class="holiday-hud">
     <div class="holiday-pill">
-      <svg class="tree-svg" viewBox="0 0 40 46" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <svg class="tree-svg" id="holidayTreeSvg" viewBox="0 0 40 46" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <polygon points="20,2 22.4,7.2 28,7.8 23.8,11.6 25,17 20,14.2 15,17 16.2,11.6 12,7.8 17.6,7.2" fill="#facc15"/>
         <rect x="17" y="38" width="6" height="6" rx="1.5" fill="#92400e"/>
         <path d="M20 11L9 24H31L20 11Z" fill="#16a34a"/>
@@ -472,25 +489,29 @@
         <span id="holidayText">Selamat Natal 2026</span>
       </div>
     </div>
-    <svg class="rider-svg" viewBox="0 0 110 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <g class="gift-float">
-        <rect x="6" y="25" width="12" height="12" rx="2" fill="#ef4444" stroke="#fecaca" stroke-width="1"/>
-        <rect x="11" y="25" width="2.4" height="12" fill="#facc15"/>
-        <rect x="6" y="30" width="12" height="2.4" fill="#facc15"/>
-      </g>
-      <g class="santa-bob">
-        <path d="M24 35H46L49 28H22L24 35Z" fill="#991b1b" stroke="#fde68a" stroke-width="1.2"/>
-        <ellipse cx="36" cy="23" rx="7" ry="6.5" fill="#dc2626"/>
-        <circle cx="37" cy="14" r="4.6" fill="#fed7aa"/>
-        <path d="M32.5 12.5C34 7.5 42 7.5 44.5 12.5Z" fill="#dc2626"/>
-        <circle cx="45" cy="12.5" r="2" fill="#ffffff"/>
-      </g>
-      <g class="leg-a"><rect x="57" y="30" width="3.4" height="12" rx="1.6" fill="#5c2d16"/></g>
-      <g class="leg-b"><rect x="70" y="30" width="3.4" height="12" rx="1.6" fill="#78350f"/></g>
-      <ellipse cx="67" cy="25" rx="14" ry="7.2" fill="#7c3f1d"/>
-      <path d="M77 20L86 15L91 18L84 23Z" fill="#7c3f1d"/>
-      <circle cx="90.5" cy="18" r="1.7" fill="#ef4444"/>
-    </svg>
+
+    <div class="holiday-right">
+      <svg class="rider-svg" id="holidayRiderSvg" viewBox="0 0 110 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <g class="gift-float">
+          <rect x="6" y="25" width="12" height="12" rx="2" fill="#ef4444" stroke="#fecaca" stroke-width="1"/>
+          <rect x="11" y="25" width="2.4" height="12" fill="#facc15"/>
+          <rect x="6" y="30" width="12" height="2.4" fill="#facc15"/>
+        </g>
+        <g class="santa-bob">
+          <path d="M24 35H46L49 28H22L24 35Z" fill="#991b1b" stroke="#fde68a" stroke-width="1.2"/>
+          <ellipse cx="36" cy="23" rx="7" ry="6.5" fill="#dc2626"/>
+          <circle cx="37" cy="14" r="4.6" fill="#fed7aa"/>
+          <path d="M32.5 12.5C34 7.5 42 7.5 44.5 12.5Z" fill="#dc2626"/>
+          <circle cx="45" cy="12.5" r="2" fill="#ffffff"/>
+        </g>
+        <g class="leg-a"><rect x="57" y="30" width="3.4" height="12" rx="1.6" fill="#5c2d16"/></g>
+        <g class="leg-b"><rect x="70" y="30" width="3.4" height="12" rx="1.6" fill="#78350f"/></g>
+        <ellipse cx="67" cy="25" rx="14" ry="7.2" fill="#7c3f1d"/>
+        <path d="M77 20L86 15L91 18L84 23Z" fill="#7c3f1d"/>
+        <circle cx="90.5" cy="18" r="1.7" fill="#ef4444"/>
+      </svg>
+      <button type="button" class="holiday-nav-btn" id="holidayMenuBtn">Menu</button>
+    </div>
   </div>
 </div>
     <main>
@@ -644,28 +665,68 @@
     const bar = document.getElementById("holidayBar");
     const tagEl = document.getElementById("holidayTag");
     const textEl = document.getElementById("holidayText");
+    const rider = document.getElementById("holidayRiderSvg");
+    const tree = document.getElementById("holidayTreeSvg");
     const canvas = document.getElementById("holidayCanvas");
+    const menuBtn = document.getElementById("holidayMenuBtn");
     if (!bar) return;
+
+    if (menuBtn) {
+      menuBtn.addEventListener("click", () => {
+        const drawer = document.getElementById("sideDrawer");
+        const backdrop = document.getElementById("drawerBackdrop");
+        if (drawer && backdrop) {
+          drawer.classList.add("open");
+          backdrop.classList.add("open");
+          backdrop.setAttribute("aria-hidden", "false");
+        }
+      });
+    }
 
     const now = new Date();
     const m = now.getMonth() + 1;
     const d = now.getDate();
     const y = now.getFullYear();
 
-    let show = false;
-    if (m === 12 && d >= 15 && d <= 31) {
-      show = true;
-      if (tagEl) tagEl.textContent = d >= 30 ? "NATAL & " + (y + 1) : "NATAL • " + y;
-      if (textEl) textEl.textContent = d >= 30 ? `Natal & Tahun Baru ${y + 1}` : (d === 25 ? `Merry Christmas ${y}` : `Selamat Natal ${y}`);
-    } else if (m === 1 && d <= 5) {
-      show = true;
-      if (tagEl) tagEl.textContent = "NEW YEAR • " + y;
-      if (textEl) textEl.textContent = `Selamat Tahun Baru ${y}`;
+    let mode = "seasonal";
+    let palette = ["#38bdf8", "#facc15", "#f472b6", "#4ade80", "#ffffff"];
+    let snowCount = 20;
+
+    if (m === 12 && d >= 15 && d <= 29) {
+      mode = "xmas";
+      if (tagEl) tagEl.textContent = "NATAL • " + y;
+      if (textEl) textEl.textContent = d === 25 ? `Merry Christmas ${y}` : `Selamat Natal ${y}`;
+    } else if ((m === 12 && d >= 30) || (m === 1 && d <= 5)) {
+      const targetYear = m === 12 ? y + 1 : y;
+      mode = "newyear";
+      if (tagEl) tagEl.textContent = "NEW YEAR • " + targetYear;
+      if (textEl) textEl.textContent = `Selamat Tahun Baru ${targetYear}`;
+    } else if (m === 8 && d >= 15 && d <= 18) {
+      mode = "national";
+      palette = ["#ef4444", "#ffffff", "#fca5a5"];
+      snowCount = 0;
+      if (tagEl) tagEl.textContent = "DIRGAHAYU RI";
+      if (textEl) textEl.textContent = `HUT RI ke-${y - 1945}`;
+    } else if (m === 10 && d === 28) {
+      mode = "national";
+      palette = ["#ef4444", "#ffffff", "#38bdf8"];
+      snowCount = 0;
+      if (tagEl) tagEl.textContent = "EVENT NASIONAL";
+      if (textEl) textEl.textContent = "Sumpah Pemuda";
+    } else if (m === 11 && d === 10) {
+      mode = "national";
+      palette = ["#ef4444", "#ffffff", "#facc15"];
+      snowCount = 0;
+      if (tagEl) tagEl.textContent = "EVENT NASIONAL";
+      if (textEl) textEl.textContent = "Hari Pahlawan";
+    } else {
+      if (tagEl) tagEl.textContent = "JOKOSHOT NAV";
+      if (textEl) textEl.textContent = "Selamat Datang";
     }
 
-    if (!show) { bar.style.display = "none"; return; }
-    bar.style.display = "block";
-    bar.classList.remove("hidden");
+    bar.classList.toggle("event-national", mode === "national");
+    if (rider) rider.classList.toggle("hidden", mode === "national");
+    if (tree) tree.style.opacity = mode === "national" ? "0.35" : "1";
 
     const viewChat = document.getElementById("view-chat");
     if (viewChat && !document.querySelector(".view.active")) {
@@ -675,15 +736,14 @@
     if (!canvas || !canvas.getContext) return;
     const ctx = canvas.getContext("2d");
     const sparks = [];
-    const snow = Array.from({ length: 20 }, () => ({
+    const snow = Array.from({ length: snowCount }, () => ({
       x: Math.random(), y: Math.random(), r: 1 + Math.random() * 1.4, v: 0.004 + Math.random() * 0.006
     }));
-    const palette = ["#38bdf8", "#facc15", "#f472b6", "#4ade80", "#ffffff"];
 
     function resize() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = bar.clientWidth || 360;
-      const h = bar.clientHeight || 60;
+      const h = bar.clientHeight || 62;
       canvas.width = Math.floor(w * dpr);
       canvas.height = Math.floor(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -693,8 +753,8 @@
 
     function burst() {
       const w = bar.clientWidth || 360;
-      const h = bar.clientHeight || 60;
-      const cx = w * (0.5 + Math.random() * 0.44);
+      const h = bar.clientHeight || 62;
+      const cx = w * (0.45 + Math.random() * 0.48);
       const cy = h * (0.2 + Math.random() * 0.35);
       const color = palette[Math.floor(Math.random() * palette.length)];
       for (let i = 0; i < 12; i++) {
@@ -708,7 +768,7 @@
 
     (function tick() {
       const w = bar.clientWidth || 360;
-      const h = bar.clientHeight || 60;
+      const h = bar.clientHeight || 62;
       ctx.clearRect(0, 0, w, h);
       ctx.fillStyle = "rgba(255,255,255,0.8)";
       for (const s of snow) {
