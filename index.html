@@ -1749,17 +1749,43 @@
     flex-shrink: 0 !important;
     white-space: nowrap !important;
   }
+  /* Tombol Kirim bulat modern + ikon panah */
   .chat-controls .send-btn, .ai-controls .send-btn, button[type="submit"] {
-    flex: 0 0 auto !important;
-    min-width: 76px !important;
-    padding: 10px 16px !important;
-    position: static !important;
-    width: auto !important;
+    position: relative !important;
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    padding: 0 !important;
+    border-radius: 999px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 0 !important;
+    color: transparent !important;
+    background: linear-gradient(135deg, #0ea5e9, #2563eb) !important;
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35) !important;
+  }
+  .chat-controls .send-btn::after, .ai-controls .send-btn::after, button[type="submit"]::after {
+    content: "\2191" !important;
+    font-size: 20px !important;
+    line-height: 1 !important;
+    font-weight: 700 !important;
+    color: #ffffff !important;
   }
   textarea, input[type="text"].chat-input, .chat-input {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
     width: 100% !important;
     max-width: 100% !important;
     box-sizing: border-box !important;
+  }
+  /* Sembunyikan gelembung/kapsul kosong di bawah bar kontrol */
+  .chat-controls + div:empty,
+  .ai-controls + div:empty,
+  .input-toolbar + div:empty,
+  .composer-actions + div:empty,
+  .chat-box > div:last-child:not(.chat-controls):not(.ai-controls):not(.input-toolbar):not(.composer-actions):empty {
+    display: none !important;
   }
 </style>
 </head>
