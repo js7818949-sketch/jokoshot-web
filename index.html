@@ -210,6 +210,37 @@
     justify-content: space-between;
   }
 </style>
+<style id="jokoshot-chat-fit">
+  .app {
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+  }
+  main {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom)) !important;
+    overflow: hidden !important;
+  }
+  #view-chat.active {
+    display: flex !important;
+    flex-direction: column !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    gap: 8px !important;
+  }
+  #view-chat .chat-box {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    overflow-y: auto !important;
+    padding: 12px !important;
+  }
+  #view-chat .composer {
+    flex: 0 0 auto !important;
+    margin-top: 0 !important;
+  }
+</style>
 </head>
 <body>
   <div class="app">
