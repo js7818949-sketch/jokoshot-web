@@ -7265,40 +7265,6 @@ if ("serviceWorker" in navigator) {
 })();
 </script>
 
-<script id="jokoshot-auto-open-ai">
-  (function () {
-    function openAiHome() {
-      // Kalau sudah ada hash tertentu di URL, hormati hash tersebut
-      if (location.hash && location.hash !== "#") return;
-
-      // 1. Cari tombol/link navigasi AI Chat lalu klik otomatis
-      const triggers = Array.from(document.querySelectorAll("button, a, [role='tab'], [onclick]"));
-      const aiTrigger = triggers.find((el) => {
-        const txt = (el.textContent || "").trim().toLowerCase();
-        const attr = ((el.getAttribute("onclick") || "") + " " + (el.getAttribute("data-tab") || "") + " " + (el.getAttribute("href") || "")).toLowerCase();
-        return txt === "ai chat" || txt === "jokoshot ai" || attr.includes("aichat") || attr.includes("ai-chat");
-      });
-
-      if (aiTrigger) {
-        aiTrigger.click();
-        return;
-      }
-
-      // 2. Cadangan: langsung tampilkan panel AI Chat jika selector ditemukan
-      const aiPanel = document.querySelector("[id*='ai-chat'], [id*='aiChat'], [data-page*='ai'], .ai-chat-panel");
-      if (aiPanel) {
-        aiPanel.style.display = "block";
-        aiPanel.classList.add("active");
-      }
-    }
-
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", openAiHome, { once: true });
-    } else {
-      openAiHome();
-    }
-  })();
-</script>
 <style id="jokoshot-modern-ai">
   /* Kapsul chat & bar merge lebih modern */
   #jksMergedAiBubble,
