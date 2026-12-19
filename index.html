@@ -241,12 +241,66 @@
     margin-top: 0 !important;
   }
 </style>
+<style id="jokoshot-brand-anim">
+  .brand-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .jok-badge {
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, #0284c7, #0f172a);
+    border: 1px solid rgba(125, 211, 252, 0.55);
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
+  }
+  .jok-badge svg {
+    width: 28px;
+    height: 28px;
+    display: block;
+  }
+  .brand.jok-anim {
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    font-size: 16px;
+    background: linear-gradient(90deg, #38bdf8 0%, #ffffff 35%, #7dd3fc 65%, #38bdf8 100%);
+    background-size: 220% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: jokoshotDualWave 3.2s ease-in-out infinite;
+  }
+  body.light .brand.jok-anim {
+    background: linear-gradient(90deg, #0284c7 0%, #38bdf8 40%, #e0f2fe 55%, #0284c7 100%);
+    background-size: 220% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  @keyframes jokoshotDualWave {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+</style>
 </head>
 <body>
   <div class="app">
     <header>
       <button class="icon-btn" id="menuBtn" aria-label="Menu">☰</button>
-      <div class="brand">JOKOSHOT</div>
+<div class="brand-wrap">
+  <span class="jok-badge" aria-hidden="true">
+    <svg viewBox="0 0 64 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs><linearGradient id="jokGrad" x1="0" y1="0" x2="64" y2="32" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="55%" stop-color="#ffffff"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient></defs>
+      <text x="32" y="22" text-anchor="middle" fill="url(#jokGrad)" font-family="system-ui,-apple-system,sans-serif" font-size="19" font-weight="900" letter-spacing="1">JOK</text>
+    </svg>
+  </span>
+  <div class="brand jok-anim">JOKOSHOT</div>
+</div>
       <button class="icon-btn" id="themeBtn" aria-label="Tema">◐</button>
     </header>
     <nav id="tabs">
