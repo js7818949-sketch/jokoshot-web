@@ -453,7 +453,7 @@
 </div>
   <div class="holiday-stage" id="holidayStage" aria-hidden="true"></div>
 </div>
-<div class="holiday-bar hidden" id="holidayBar" aria-live="polite">
+<div class="holiday-bar" id="holidayBar" style="display:none" aria-live="polite">
   <canvas id="holidayCanvas"></canvas>
   <div class="holiday-hud">
     <div class="holiday-pill">
@@ -466,14 +466,12 @@
         <circle class="tree-bulb" cx="16" cy="23" r="1.8" fill="#38bdf8"/>
         <circle class="tree-bulb b2" cx="24" cy="26" r="1.8" fill="#f43f5e"/>
         <circle class="tree-bulb b3" cx="14" cy="34" r="1.8" fill="#fde047"/>
-        <circle class="tree-bulb" cx="26" cy="35" r="1.8" fill="#e0f2fe"/>
       </svg>
       <div class="holiday-copy">
-        <span class="holiday-tag" id="holidayTag">SEASONAL</span>
-        <span id="holidayText">Selamat Hari Raya</span>
+        <span class="holiday-tag" id="holidayTag">NATAL • 2026</span>
+        <span id="holidayText">Selamat Natal 2026</span>
       </div>
     </div>
-
     <svg class="rider-svg" viewBox="0 0 110 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <g class="gift-float">
         <rect x="6" y="25" width="12" height="12" rx="2" fill="#ef4444" stroke="#fecaca" stroke-width="1"/>
@@ -482,132 +480,19 @@
       </g>
       <g class="santa-bob">
         <path d="M24 35H46L49 28H22L24 35Z" fill="#991b1b" stroke="#fde68a" stroke-width="1.2"/>
-        <path d="M21 37H50" stroke="#e2e8f0" stroke-width="2.2" stroke-linecap="round"/>
         <ellipse cx="36" cy="23" rx="7" ry="6.5" fill="#dc2626"/>
         <circle cx="37" cy="14" r="4.6" fill="#fed7aa"/>
-        <path d="M34 16.5C35.5 20.5 40 20.5 41.5 16.5Z" fill="#ffffff"/>
         <path d="M32.5 12.5C34 7.5 42 7.5 44.5 12.5Z" fill="#dc2626"/>
         <circle cx="45" cy="12.5" r="2" fill="#ffffff"/>
       </g>
-      <g class="leg-a">
-        <rect x="57" y="30" width="3.4" height="12" rx="1.6" fill="#5c2d16"/>
-        <rect x="68" y="30" width="3.4" height="12" rx="1.6" fill="#451f0e"/>
-      </g>
-      <g class="leg-b">
-        <rect x="62" y="30" width="3.4" height="12" rx="1.6" fill="#78350f"/>
-        <rect x="73" y="30" width="3.4" height="12" rx="1.6" fill="#5c2d16"/>
-      </g>
+      <g class="leg-a"><rect x="57" y="30" width="3.4" height="12" rx="1.6" fill="#5c2d16"/></g>
+      <g class="leg-b"><rect x="70" y="30" width="3.4" height="12" rx="1.6" fill="#78350f"/></g>
       <ellipse cx="67" cy="25" rx="14" ry="7.2" fill="#7c3f1d"/>
       <path d="M77 20L86 15L91 18L84 23Z" fill="#7c3f1d"/>
-      <path d="M84 15L86 10M87 16L91 12" stroke="#5c2d16" stroke-width="1.6" stroke-linecap="round"/>
       <circle cx="90.5" cy="18" r="1.7" fill="#ef4444"/>
-      <path d="M53 23L47 26" stroke="#f8fafc" stroke-width="1.4" stroke-linecap="round"/>
     </svg>
   </div>
 </div>
-<script id="jokoshot-holiday-js">
-(function () {
-  const bar = document.getElementById("holidayBar");
-  const tagEl = document.getElementById("holidayTag");
-  const textEl = document.getElementById("holidayText");
-  const canvas = document.getElementById("holidayCanvas");
-  if (!bar || !tagEl || !textEl || !canvas) return;
-
-  const now = new Date();
-  const month = now.getMonth() + 1;
-  const day = now.getDate();
-  const year = now.getFullYear();
-
-  let active = false;
-  if (month === 12 && day >= 15 && day <= 31) {
-    active = true;
-    tagEl.textContent = "NATAL • " + year;
-    textEl.textContent = day === 25 ? `Merry Christmas ${year}` : `Selamat Natal ${year}`;
-    if (day >= 30) {
-      tagEl.textContent = "NATAL & " + (year + 1);
-      textEl.textContent = `Natal & Tahun Baru ${year + 1}`;
-    }
-  } else if (month === 1 && day <= 5) {
-    active = true;
-    tagEl.textContent = "NEW YEAR • " + year;
-    textEl.textContent = `Selamat Tahun Baru ${year}`;
-  }
-
-  if (!active) {
-    bar.classList.add("hidden");
-    return;
-  }
-  bar.classList.remove("hidden");
-
-  const ctx = canvas.getContext("2d");
-  const sparks = [];
-  const snow = Array.from({ length: 24 }, () => ({
-    x: Math.random(),
-    y: Math.random(),
-    r: 0.9 + Math.random() * 1.6,
-    v: 0.004 + Math.random() * 0.007
-  }));
-  const palette = ["#38bdf8", "#facc15", "#f472b6", "#4ade80", "#ffffff"];
-
-  function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = bar.clientWidth || 360;
-    const h = bar.clientHeight || 60;
-    canvas.width = Math.floor(w * dpr);
-    canvas.height = Math.floor(h * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-  resize();
-  window.addEventListener("resize", resize);
-
-  function burst() {
-    const w = bar.clientWidth || 360;
-    const h = bar.clientHeight || 60;
-    const cx = w * (0.48 + Math.random() * 0.46);
-    const cy = h * (0.2 + Math.random() * 0.35);
-    const color = palette[Math.floor(Math.random() * palette.length)];
-    for (let i = 0; i < 14; i++) {
-      const ang = (Math.PI * 2 * i) / 14;
-      const spd = 0.8 + Math.random() * 1.6;
-      sparks.push({ x: cx, y: cy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, life: 1, color });
-    }
-  }
-  burst();
-  setInterval(burst, 1100);
-
-  function tick() {
-    const w = bar.clientWidth || 360;
-    const h = bar.clientHeight || 60;
-    ctx.clearRect(0, 0, w, h);
-
-    ctx.fillStyle = "rgba(255,255,255,0.82)";
-    for (const s of snow) {
-      s.y += s.v;
-      if (s.y > 1) { s.y = 0; s.x = Math.random(); }
-      ctx.beginPath();
-      ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    for (let i = sparks.length - 1; i >= 0; i--) {
-      const p = sparks[i];
-      p.x += p.vx;
-      p.y += p.vy;
-      p.vy += 0.025;
-      p.life -= 0.032;
-      if (p.life <= 0) { sparks.splice(i, 1); continue; }
-      ctx.globalAlpha = Math.max(0, p.life);
-      ctx.fillStyle = p.color;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, 1.8, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-    requestAnimationFrame(tick);
-  }
-  requestAnimationFrame(tick);
-})();
-</script>
     <main>
       <section class="view active" id="view-chat">
         <div class="chat-box" id="chatBox">
@@ -751,6 +636,98 @@
     url.searchParams.set("r", Date.now().toString().slice(-6));
     location.replace(url.toString());
   });
+})();
+</script>
+<script id="jokoshot-holiday-js">
+(function () {
+  try {
+    const bar = document.getElementById("holidayBar");
+    const tagEl = document.getElementById("holidayTag");
+    const textEl = document.getElementById("holidayText");
+    const canvas = document.getElementById("holidayCanvas");
+    if (!bar) return;
+
+    const now = new Date();
+    const m = now.getMonth() + 1;
+    const d = now.getDate();
+    const y = now.getFullYear();
+
+    let show = false;
+    if (m === 12 && d >= 15 && d <= 31) {
+      show = true;
+      if (tagEl) tagEl.textContent = d >= 30 ? "NATAL & " + (y + 1) : "NATAL • " + y;
+      if (textEl) textEl.textContent = d >= 30 ? `Natal & Tahun Baru ${y + 1}` : (d === 25 ? `Merry Christmas ${y}` : `Selamat Natal ${y}`);
+    } else if (m === 1 && d <= 5) {
+      show = true;
+      if (tagEl) tagEl.textContent = "NEW YEAR • " + y;
+      if (textEl) textEl.textContent = `Selamat Tahun Baru ${y}`;
+    }
+
+    if (!show) { bar.style.display = "none"; return; }
+    bar.style.display = "block";
+    bar.classList.remove("hidden");
+
+    const viewChat = document.getElementById("view-chat");
+    if (viewChat && !document.querySelector(".view.active")) {
+      viewChat.classList.add("active");
+    }
+
+    if (!canvas || !canvas.getContext) return;
+    const ctx = canvas.getContext("2d");
+    const sparks = [];
+    const snow = Array.from({ length: 20 }, () => ({
+      x: Math.random(), y: Math.random(), r: 1 + Math.random() * 1.4, v: 0.004 + Math.random() * 0.006
+    }));
+    const palette = ["#38bdf8", "#facc15", "#f472b6", "#4ade80", "#ffffff"];
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = bar.clientWidth || 360;
+      const h = bar.clientHeight || 60;
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    window.addEventListener("resize", resize);
+
+    function burst() {
+      const w = bar.clientWidth || 360;
+      const h = bar.clientHeight || 60;
+      const cx = w * (0.5 + Math.random() * 0.44);
+      const cy = h * (0.2 + Math.random() * 0.35);
+      const color = palette[Math.floor(Math.random() * palette.length)];
+      for (let i = 0; i < 12; i++) {
+        const ang = (Math.PI * 2 * i) / 12;
+        const spd = 0.8 + Math.random() * 1.5;
+        sparks.push({ x: cx, y: cy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, life: 1, color });
+      }
+    }
+    burst();
+    setInterval(burst, 1200);
+
+    (function tick() {
+      const w = bar.clientWidth || 360;
+      const h = bar.clientHeight || 60;
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = "rgba(255,255,255,0.8)";
+      for (const s of snow) {
+        s.y += s.v;
+        if (s.y > 1) { s.y = 0; s.x = Math.random(); }
+        ctx.beginPath(); ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2); ctx.fill();
+      }
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const p = sparks[i];
+        p.x += p.vx; p.y += p.vy; p.vy += 0.025; p.life -= 0.032;
+        if (p.life <= 0) { sparks.splice(i, 1); continue; }
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 1.8, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(tick);
+    })();
+  } catch (_) {}
 })();
 </script>
 </body>
