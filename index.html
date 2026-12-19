@@ -1738,6 +1738,7 @@
 
 
 <style id="jokoshot-chat-fix">
+  /* Bar kontrol satu baris */
   .chat-controls, .ai-controls, .input-toolbar, .composer-actions {
     display: flex !important;
     align-items: center !important;
@@ -1749,7 +1750,7 @@
     flex-shrink: 0 !important;
     white-space: nowrap !important;
   }
-  /* Tombol Kirim bulat modern + ikon panah */
+  /* Tombol Kirim bulat panah modern */
   .chat-controls .send-btn, .ai-controls .send-btn, button[type="submit"] {
     position: relative !important;
     width: 44px !important;
@@ -1772,20 +1773,26 @@
     font-weight: 700 !important;
     color: #ffffff !important;
   }
+  /* Input teks tidak melebar */
   textarea, input[type="text"].chat-input, .chat-input {
     flex: 1 1 auto !important;
     min-width: 0 !important;
-    width: 100% !important;
-    max-width: 100% !important;
     box-sizing: border-box !important;
   }
-  /* Sembunyikan gelembung/kapsul kosong di bawah bar kontrol */
-  .chat-controls + div:empty,
-  .ai-controls + div:empty,
-  .input-toolbar + div:empty,
-  .composer-actions + div:empty,
-  .chat-box > div:last-child:not(.chat-controls):not(.ai-controls):not(.input-toolbar):not(.composer-actions):empty {
+  /* Hapus kapsul/bar putih kosong di bawah bar kontrol */
+  .chat-controls + div, .ai-controls + div, .input-toolbar + div, .composer-actions + div {
     display: none !important;
+    height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  /* Ringankan pindah menu agar tidak macet */
+  .tab-pane, .panel, .view, .page, .card {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  [data-page]:not(.active), .tab-content:not(.active) {
+    content-visibility: auto;
   }
 </style>
 </head>
