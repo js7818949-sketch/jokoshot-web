@@ -302,6 +302,99 @@
     100% { background-position: 0% 50%; }
   }
 </style>
+<style id="jokoshot-holiday-bar">
+  /* Sembunyikan bar navigator horizontal; semua pindah ke drawer ☰ */
+  #tabs, nav.tabs, .tab-bar {
+    display: none !important;
+  }
+
+  .holiday-bar {
+    position: relative;
+    margin: 8px 12px 0;
+    height: 46px;
+    border-radius: 15px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    border: 1px solid rgba(125, 211, 252, 0.35);
+    background: linear-gradient(90deg, #07192f 0%, #0d2b45 48%, #151436 100%);
+    box-shadow: 0 8px 20px rgba(2, 6, 23, 0.28);
+  }
+  .holiday-bar.hidden {
+    display: none !important;
+  }
+  .holiday-label {
+    position: relative;
+    z-index: 4;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #f8fafc;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
+    white-space: nowrap;
+  }
+  .holiday-tree {
+    position: relative;
+    z-index: 4;
+    font-size: 18px;
+    filter: drop-shadow(0 0 8px rgba(74, 222, 128, 0.55));
+  }
+  .holiday-stage {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .santa-runner {
+    position: absolute;
+    bottom: 4px;
+    left: -32px;
+    font-size: 18px;
+    animation: santaWalk 11s linear infinite;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+  }
+  .snow-dot {
+    position: absolute;
+    top: -8px;
+    width: 4px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.9);
+    animation: snowFall var(--dur, 3.6s) linear infinite;
+    animation-delay: var(--delay, 0s);
+  }
+  .firework-dot {
+    position: absolute;
+    top: 8px;
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--fw-color, #38bdf8);
+    box-shadow: 0 0 10px var(--fw-color, #38bdf8);
+    animation: fireworkPulse 1.9s ease-out infinite;
+    animation-delay: var(--delay, 0s);
+  }
+  @keyframes santaWalk {
+    0%   { transform: translateX(0) scaleX(1); }
+    48%  { transform: translateX(360px) scaleX(1); }
+    50%  { transform: translateX(360px) scaleX(-1); }
+    98%  { transform: translateX(0) scaleX(-1); }
+    100% { transform: translateX(0) scaleX(1); }
+  }
+  @keyframes snowFall {
+    0%   { transform: translateY(-6px); opacity: 0.95; }
+    100% { transform: translateY(54px); opacity: 0.15; }
+  }
+  @keyframes fireworkPulse {
+    0%   { transform: scale(0.3); opacity: 1; }
+    70%  { transform: scale(2.1); opacity: 0.85; }
+    100% { transform: scale(2.7); opacity: 0; }
+  }
+</style>
 </head>
 <body>
   <div class="app">
@@ -326,6 +419,74 @@
       <button class="tab" data-view="radio">Radio</button>
       <button class="tab" data-view="osint">OSINT</button>
     </nav>
+<div class="holiday-bar hidden" id="holidayBar" aria-live="polite">
+  <div class="holiday-label">
+    <span class="holiday-tree" id="holidayTree">🎄</span>
+    <span id="holidayText">Selamat Hari Raya</span>
+  </div>
+  <div class="holiday-stage" id="holidayStage" aria-hidden="true"></div>
+</div>
+<script id="jokoshot-holiday-js">
+(function () {
+  const bar = document.getElementById("holidayBar");
+  const textEl = document.getElementById("holidayText");
+  const treeEl = document.getElementById("holidayTree");
+  const stage = document.getElementById("holidayStage");
+  if (!bar || !textEl || !treeEl || !stage) return;
+
+  const now = new Date();
+  const month = now.getMonth() + 1;
+  const day = now.getDate();
+  const year = now.getFullYear();
+
+  let mode = null;
+  if (month === 12 && day >= 15) {
+    mode = "xmas";
+    treeEl.textContent = "🎄";
+    textEl.textContent = day === 25 ? `Merry Christmas ${year}` : `Nuansa Natal ${year}`;
+  } else if ((month === 12 && day >= 30) || (month === 1 && day <= 5)) {
+    mode = "newyear";
+    const targetYear = month === 12 ? year + 1 : year;
+    treeEl.textContent = "🎆";
+    textEl.textContent = `Tahun Baru ${targetYear}`;
+  }
+
+  if (!mode) {
+    bar.classList.add("hidden");
+    return;
+  }
+
+  bar.classList.remove("hidden");
+  stage.innerHTML = "";
+
+  const snowSpots = [12, 26, 42, 58, 74, 88, 95];
+  snowSpots.forEach((left, i) => {
+    const dot = document.createElement("span");
+    dot.className = "snow-dot";
+    dot.style.left = left + "%";
+    dot.style.setProperty("--dur", (2.8 + (i % 3) * 0.7) + "s");
+    dot.style.setProperty("--delay", (i * 0.35) + "s");
+    stage.appendChild(dot);
+  });
+
+  if (mode === "xmas") {
+    const santa = document.createElement("span");
+    santa.className = "santa-runner";
+    santa.textContent = "🎅";
+    stage.appendChild(santa);
+  }
+
+  const colors = ["#38bdf8", "#facc15", "#f472b6", "#4ade80", "#ffffff"];
+  [24, 52, 78, 89].forEach((left, i) => {
+    const fw = document.createElement("span");
+    fw.className = "firework-dot";
+    fw.style.left = left + "%";
+    fw.style.setProperty("--fw-color", colors[i % colors.length]);
+    fw.style.setProperty("--delay", (i * 0.45) + "s");
+    stage.appendChild(fw);
+  });
+})();
+</script>
     <main>
       <section class="view active" id="view-chat">
         <div class="chat-box" id="chatBox">
