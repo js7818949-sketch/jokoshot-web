@@ -7334,5 +7334,33 @@ if ("serviceWorker" in navigator) {
     border: 0 !important;
   }
 </style>
+<style id="jokoshot-vh-fit">
+  html, body {
+    max-width: 100vw !important;
+    overflow-x: hidden !important;
+  }
+
+  /* Kunci tinggi blok AI Chat agar muat 1 layar HP tanpa mendorong input ke bawah */
+  #chatViewport.chat-viewport {
+    height: clamp(240px, 46dvh, 420px) !important;
+    max-height: 48dvh !important;
+    min-height: 220px !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
+  /* Jaga header & bar kontrol tetap dalam lebar layar */
+  header, .topbar, .card-head, #chatForm.tg-shell {
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Rapikan tombol kirim bulat panah di ujung kanan #chatForm */
+  #chatForm.tg-shell {
+    position: sticky !important;
+    bottom: 0 !important;
+    z-index: 5 !important;
+  }
+</style>
 </body>
 </html>
