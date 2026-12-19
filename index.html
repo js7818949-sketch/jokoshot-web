@@ -303,7 +303,6 @@
   }
 </style>
 <style id="jokoshot-holiday-bar">
-  /* Sembunyikan bar navigator horizontal; semua pindah ke drawer ☰ */
   #tabs, nav.tabs, .tab-bar {
     display: none !important;
   }
@@ -311,37 +310,63 @@
   .holiday-bar {
     position: relative;
     margin: 8px 12px 0;
-    height: 46px;
-    border-radius: 15px;
+    height: 54px;
+    border-radius: 17px;
     overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: space-between;
     padding: 0 12px;
-    border: 1px solid rgba(125, 211, 252, 0.35);
-    background: linear-gradient(90deg, #07192f 0%, #0d2b45 48%, #151436 100%);
-    box-shadow: 0 8px 20px rgba(2, 6, 23, 0.28);
+    border: 1px solid rgba(125, 211, 252, 0.42);
+    background:
+      radial-gradient(circle at 15% 20%, rgba(56, 189, 248, 0.25), transparent 45%),
+      radial-gradient(circle at 88% 25%, rgba(250, 204, 21, 0.18), transparent 42%),
+      linear-gradient(95deg, #061326 0%, #0b233d 52%, #131638 100%);
+    box-shadow: 0 10px 24px rgba(2, 6, 23, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.14);
   }
   .holiday-bar.hidden {
     display: none !important;
   }
-  .holiday-label {
+  .holiday-greeting {
     position: relative;
-    z-index: 4;
+    z-index: 5;
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    font-size: 12px;
-    font-weight: 700;
-    color: #f8fafc;
-    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
-    white-space: nowrap;
+    gap: 8px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(6, 19, 38, 0.62);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    max-width: 62%;
+    overflow: hidden;
   }
   .holiday-tree {
-    position: relative;
-    z-index: 4;
-    font-size: 18px;
+    font-size: 16px;
+    flex: 0 0 auto;
     filter: drop-shadow(0 0 8px rgba(74, 222, 128, 0.55));
+  }
+  .holiday-text-wrap {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+    min-width: 0;
+  }
+  .holiday-kicker {
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #7dd3fc;
+    font-weight: 700;
+  }
+  #holidayText {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .holiday-stage {
     position: absolute;
@@ -349,13 +374,26 @@
     z-index: 2;
     pointer-events: none;
   }
-  .santa-runner {
+  .sleigh-convoy {
     position: absolute;
-    bottom: 4px;
-    left: -32px;
-    font-size: 18px;
-    animation: santaWalk 11s linear infinite;
-    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+    bottom: 5px;
+    left: -120px;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 16px;
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.55));
+    animation: convoyRun 12.5s linear infinite;
+  }
+  .gift-drop {
+    position: relative;
+    z-index: 4;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 16px;
+    animation: giftBounce 2.2s ease-in-out infinite;
+    filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.45));
   }
   .snow-dot {
     position: absolute;
@@ -363,8 +401,8 @@
     width: 4px;
     height: 4px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.9);
-    animation: snowFall var(--dur, 3.6s) linear infinite;
+    background: rgba(255, 255, 255, 0.92);
+    animation: snowFall var(--dur, 3.4s) linear infinite;
     animation-delay: var(--delay, 0s);
   }
   .firework-dot {
@@ -374,25 +412,28 @@
     height: 6px;
     border-radius: 999px;
     background: var(--fw-color, #38bdf8);
-    box-shadow: 0 0 10px var(--fw-color, #38bdf8);
-    animation: fireworkPulse 1.9s ease-out infinite;
+    box-shadow: 0 0 11px var(--fw-color, #38bdf8);
+    animation: fireworkPulse 2s ease-out infinite;
     animation-delay: var(--delay, 0s);
   }
-  @keyframes santaWalk {
-    0%   { transform: translateX(0) scaleX(1); }
-    48%  { transform: translateX(360px) scaleX(1); }
-    50%  { transform: translateX(360px) scaleX(-1); }
-    98%  { transform: translateX(0) scaleX(-1); }
-    100% { transform: translateX(0) scaleX(1); }
+  @keyframes convoyRun {
+    0%   { transform: translateX(0); opacity: 0.95; }
+    10%  { opacity: 1; }
+    90%  { opacity: 1; }
+    100% { transform: translateX(520px); opacity: 0.95; }
+  }
+  @keyframes giftBounce {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50%      { transform: translateY(-3px) scale(1.08); }
   }
   @keyframes snowFall {
     0%   { transform: translateY(-6px); opacity: 0.95; }
-    100% { transform: translateY(54px); opacity: 0.15; }
+    100% { transform: translateY(62px); opacity: 0.1; }
   }
   @keyframes fireworkPulse {
-    0%   { transform: scale(0.3); opacity: 1; }
-    70%  { transform: scale(2.1); opacity: 0.85; }
-    100% { transform: scale(2.7); opacity: 0; }
+    0%   { transform: scale(0.35); opacity: 1; }
+    70%  { transform: scale(2.15); opacity: 0.85; }
+    100% { transform: scale(2.8); opacity: 0; }
   }
 </style>
 </head>
@@ -419,20 +460,28 @@
       <button class="tab" data-view="radio">Radio</button>
       <button class="tab" data-view="osint">OSINT</button>
     </nav>
+  <div class="holiday-stage" id="holidayStage" aria-hidden="true"></div>
+</div>
 <div class="holiday-bar hidden" id="holidayBar" aria-live="polite">
-  <div class="holiday-label">
+  <div class="holiday-greeting">
     <span class="holiday-tree" id="holidayTree">🎄</span>
-    <span id="holidayText">Selamat Hari Raya</span>
+    <span class="holiday-text-wrap">
+      <span class="holiday-kicker" id="holidayKicker">JOKOSHOT SEASON</span>
+      <span id="holidayText">Selamat Hari Raya</span>
+    </span>
   </div>
+  <div class="gift-drop" id="holidayGifts" aria-hidden="true">🎁<span>✨</span></div>
   <div class="holiday-stage" id="holidayStage" aria-hidden="true"></div>
 </div>
 <script id="jokoshot-holiday-js">
 (function () {
   const bar = document.getElementById("holidayBar");
+  const kickerEl = document.getElementById("holidayKicker");
   const textEl = document.getElementById("holidayText");
   const treeEl = document.getElementById("holidayTree");
+  const giftsEl = document.getElementById("holidayGifts");
   const stage = document.getElementById("holidayStage");
-  if (!bar || !textEl || !treeEl || !stage) return;
+  if (!bar || !kickerEl || !textEl || !treeEl || !giftsEl || !stage) return;
 
   const now = new Date();
   const month = now.getMonth() + 1;
@@ -440,15 +489,19 @@
   const year = now.getFullYear();
 
   let mode = null;
-  if (month === 12 && day >= 15) {
+  if (month === 12 && day >= 15 && day <= 29) {
     mode = "xmas";
     treeEl.textContent = "🎄";
-    textEl.textContent = day === 25 ? `Merry Christmas ${year}` : `Nuansa Natal ${year}`;
+    kickerEl.textContent = "NATAL • " + year;
+    textEl.textContent = day === 25 ? `Selamat Natal ${year}` : `Selamat Menyambut Natal ${year}`;
+    giftsEl.innerHTML = "🎁<span>🎀</span>";
   } else if ((month === 12 && day >= 30) || (month === 1 && day <= 5)) {
     mode = "newyear";
     const targetYear = month === 12 ? year + 1 : year;
     treeEl.textContent = "🎆";
-    textEl.textContent = `Tahun Baru ${targetYear}`;
+    kickerEl.textContent = "NEW YEAR • " + targetYear;
+    textEl.textContent = `Selamat Tahun Baru ${targetYear}`;
+    giftsEl.innerHTML = "🥂<span>🎁</span>";
   }
 
   if (!mode) {
@@ -459,25 +512,24 @@
   bar.classList.remove("hidden");
   stage.innerHTML = "";
 
-  const snowSpots = [12, 26, 42, 58, 74, 88, 95];
-  snowSpots.forEach((left, i) => {
+  [10, 24, 38, 54, 68, 82, 94].forEach((left, i) => {
     const dot = document.createElement("span");
     dot.className = "snow-dot";
     dot.style.left = left + "%";
-    dot.style.setProperty("--dur", (2.8 + (i % 3) * 0.7) + "s");
-    dot.style.setProperty("--delay", (i * 0.35) + "s");
+    dot.style.setProperty("--dur", (2.7 + (i % 3) * 0.7) + "s");
+    dot.style.setProperty("--delay", (i * 0.32) + "s");
     stage.appendChild(dot);
   });
 
-  if (mode === "xmas") {
-    const santa = document.createElement("span");
-    santa.className = "santa-runner";
-    santa.textContent = "🎅";
-    stage.appendChild(santa);
-  }
+  const convoy = document.createElement("span");
+  convoy.className = "sleigh-convoy";
+  convoy.innerHTML = mode === "xmas"
+    ? "<span>🐎</span><span>🛷</span><span>🎅</span><span>🎁</span>"
+    : "<span>🐎</span><span>✨</span><span>🎅</span><span>🎆</span>";
+  stage.appendChild(convoy);
 
   const colors = ["#38bdf8", "#facc15", "#f472b6", "#4ade80", "#ffffff"];
-  [24, 52, 78, 89].forEach((left, i) => {
+  [28, 56, 79, 91].forEach((left, i) => {
     const fw = document.createElement("span");
     fw.className = "firework-dot";
     fw.style.left = left + "%";
