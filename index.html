@@ -7362,5 +7362,30 @@ if ("serviceWorker" in navigator) {
     z-index: 5 !important;
   }
 </style>
+<style id="jokoshot-drop-bar">
+  /* Turunkan bar tulis pesan ke posisi kapsul kosong di bawah */
+  #jksMergedAiBubble {
+    position: relative !important;
+    z-index: 8 !important;
+    transform: translateY(74px) !important;
+    margin-bottom: 14px !important;
+  }
+
+  /* Tutup / ratakan kapsul kosong yang ada di bawah area chat */
+  #chatForm.tg-shell + div,
+  [data-jks-card="ai-composer"] + div,
+  [data-jks-card="ai-tts-bar"].jks-merged-hidden {
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+
+  /* Pastikan input "Tulis pesan" tidak terjepit ikon speaker/mic/kirim */
+  #jksMergedAiBubble #chatInput,
+  #jksMergedAiBubble input[type="text"] {
+    flex: 1 1 auto !important;
+    min-width: 90px !important;
+    width: auto !important;
+  }
+</style>
 </body>
 </html>
