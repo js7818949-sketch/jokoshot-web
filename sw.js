@@ -1,4 +1,4 @@
-const CACHE_NAME = "jokoshot-clean-v9";
+const CACHE_NAME = "jokoshot-clean-v10";
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => {
   e.waitUntil(
