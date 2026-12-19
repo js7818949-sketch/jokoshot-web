@@ -1,4 +1,4 @@
-const CACHE_NAME = "jokoshot-pwa-v20261220_0136";
+const CACHE_NAME = "jokoshot-pwa-v20261220_0142";
 const STATIC_ASSETS = ["/", "/index.html", "/manifest.json"];
 
 self.addEventListener("install", (event) => {

@@ -1737,6 +1737,78 @@
 </style>
 
 
+<style id="jokoshot-modern-ai">
+  /* Kartu utama AI Chat lebih clean & modern */
+  [class*="ai-chat"], [id*="ai-chat"], [class*="chat-card"], [class*="chat-panel"] {
+    border-radius: 24px !important;
+    border: 1px solid rgba(56, 189, 248, 0.22) !important;
+    box-shadow: 0 18px 40px rgba(2, 6, 23, 0.35) !important;
+  }
+
+  /* Area riwayat chat dengan dot-grid halus */
+  [class*="chat-log"], [class*="messages"], [id*="chatMessages"], [id*="messages"] {
+    border-radius: 20px !important;
+    padding: 14px !important;
+    background-image: radial-gradient(rgba(56, 189, 248, 0.14) 1px, transparent 1px) !important;
+    background-size: 18px 18px !important;
+  }
+
+  /* Bubble pesan */
+  [class*="msg"], [class*="bubble"] {
+    border-radius: 18px !important;
+  }
+
+  /* Bar input kapsul modern satu baris */
+  form[class*="chat"], [class*="input-bar"], [class*="composer"], [class*="chat-controls"] {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding: 8px 10px !important;
+    border-radius: 999px !important;
+    border: 1px solid rgba(56, 189, 248, 0.28) !important;
+  }
+
+  /* Tombol kirim bulat panah modern */
+  button[type="submit"], [class*="send"], [id*="send"] {
+    position: relative !important;
+    flex: 0 0 42px !important;
+    width: 42px !important;
+    height: 42px !important;
+    min-width: 42px !important;
+    padding: 0 !important;
+    border-radius: 999px !important;
+    border: 0 !important;
+    font-size: 0 !important;
+    color: transparent !important;
+    background: linear-gradient(135deg, #06b6d4, #2563eb) !important;
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.38) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  button[type="submit"]::after, [class*="send"]::after, [id*="send"]::after {
+    content: "\2191" !important;
+    font-size: 19px !important;
+    font-weight: 700 !important;
+    line-height: 1 !important;
+    color: #ffffff !important;
+  }
+
+  /* Matikan kapsul/kotak kosong tepat di bawah composer */
+  [class*="composer"] + div:empty,
+  [class*="input-bar"] + div:empty,
+  [class*="chat-controls"] + div:empty,
+  [class*="chat-footer"] > div:empty {
+    display: none !important;
+  }
+
+  /* Jaga performa saat pindah menu */
+  [class*="tab-pane"], [class*="page-view"], [data-page] {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+</style>
 </head>
 <body>
   <header class="topbar">
