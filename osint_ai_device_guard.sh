@@ -1,0 +1,151 @@
+#!/bin/sh
+TARGET="$HOME/jokoshot-web/index.html"
+[ -f "$TARGET" ] || { echo "index.html tidak ditemukan"; exit 1; }
+
+node -e '
+const fs = require("fs");
+const file = process.argv[1];
+let html = fs.readFileSync(file, "utf8");
+
+html = html.replace(/<style id="js-osint-guard-css">[\s\S]*?<\/style>/g, "");
+html = html.replace(/<script id="js-osint-guard-js">[\s\S]*?<\/script>/g, "");
+
+var css = [
+  "<style id=\"js-osint-guard-css\">",
+  ".js-gd-card{grid-column:1/-1;padding:13px;border-radius:14px;background:#08162a;border:1px solid rgba(74,222,128,0.58);box-shadow:0 0 0 1px rgba(74,222,128,0.12)}",
+  ".js-gd-title{font-size:12px;font-weight:800;color:#4ade80;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}",
+  ".js-gd-pill{font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:999px;background:rgba(74,222,128,0.16);color:#86efac;border:1px solid rgba(74,222,128,0.45)}",
+  ".js-gd-pill.warn{background:rgba(251,191,36,0.16);color:#fde68a;border-color:rgba(251,191,36,0.45)}",
+  ".js-gd-pill.alert{background:rgba(248,113,113,0.18);color:#fca5a5;border:1px solid rgba(248,113,113,0.5)}",
+  ".js-gd-btn{height:28px;padding:0 11px;border-radius:999px;border:1px solid rgba(74,222,128,0.5);background:#0d2c1e;color:#dcfce7;font-size:11px;font-weight:700;cursor:pointer}",
+  ".js-gd-grid{display:grid;grid-template-columns:1fr;gap:8px;margin-top:8px}",
+  "@media(min-width:720px){.js-gd-grid{grid-template-columns:1fr 1fr}}",
+  "</style>"
+].join("\n");
+
+var jsLines = [
+  "<script id=\"js-osint-guard-js\">",
+  "(function(){",
+  "  var guardState = {",
+  "    mode: \"TERLINDUNGI\",",
+  "    statusText: \"AI Device Guard aktif memantau kondisi keamanan perangkat secara lokal.\",",
+  "    actionsText: \"Rekomendasi Aktif: Pertahankan koneksi HTTPS, perbarui sistem/browser, dan periksa izin sensitif secara berkala.\",",
+  "    logs: [\"[\" + new Date().toLocaleTimeString() + \"] Guard diinisialisasi di browser.\"]",
+  "  };",
+  "  var lastGuardKey = \"\";",
+  "  function esc(s){",
+  "    return String(s || \"\").replace(/&/g,\"&amp;\").replace(/</g,\"&lt;\").replace(/>/g,\"&gt;\");",
+  "  }",
+  "  function pushLog(msg){",
+  "    var line = \"[\" + new Date().toLocaleTimeString() + \"] \" + msg;",
+  "    if (guardState.logs[0] === line) return;",
+  "    guardState.logs.unshift(line);",
+  "    if (guardState.logs.length > 8) guardState.logs = guardState.logs.slice(0, 8);",
+  "  }",
+  "  function evaluateDeviceProtection(reason, cb){",
+  "    var isHttps = location.protocol === \"https:\";",
+  "    var secCtx = !!window.isSecureContext;",
+  "    var cryptoOk = !!(window.crypto && window.crypto.subtle);",
+  "    var online = !!navigator.onLine;",
+  "    var vis = document.visibilityState || \"visible\";",
+  "    var warnings = [];",
+  "    var actions = [];",
+  "    if (!isHttps || !secCtx) {",
+  "      warnings.push(\"Koneksi tidak aman / bukan HTTPS\");",
+  "      actions.push(\"Buka situs melalui HTTPS yang valid.\");",
+  "    }",
+  "    if (!cryptoOk) {",
+  "      warnings.push(\"Web Crypto API tidak aktif\");",
+  "      actions.push(\"Gunakan browser modern yang mendukung Web Crypto.\");",
+  "    }",
+  "    if (!online) {",
+  "      warnings.push(\"Perangkat sedang offline\");",
+  "      actions.push(\"Periksa koneksi jaringan atau lanjutkan analisis file/teks lokal.\");",
+  "    }",
+  "    var finish = function(granted){",
+  "      if (granted.length) {",
+  "        warnings.push(\"Izin browser granted: \" + granted.join(\", \"));",
+  "        actions.push(\"Tinjau izin \" + granted.join(\", \") + \" di setelan browser jika tidak diperlukan.\");",
+  "      }",
+  "      var mode = \"TERLINDUNGI\";",
+  "      if (!isHttps || !secCtx) mode = \"WASPADA\";",
+  "      else if (warnings.length) mode = \"PERLU TINDAKAN\";",
+  "      guardState.mode = mode;",
+  "      guardState.statusText =",
+  "        \"Mode Perlindungan: \" + mode +",
+  "        \" | Jaringan: \" + (online ? \"Online\" : \"Offline\") +",
+  "        \" | Tab: \" + vis +",
+  "        \"\\nTemuan: \" + (warnings.length ? warnings.join(\" • \") : \"Lingkungan browser aman & terkendali\");",
+  "      guardState.actionsText =",
+  "        \"Panduan Penjagaan Perangkat:\\n- \" +",
+  "        (actions.length ? actions.join(\"\\n- \") : \"Koneksi aman, izin terkendali, dan pemrosesan lokal aktif.\");",
+  "      if (reason) pushLog(reason + \" -> \" + mode);",
+  "      if (typeof cb === \"function\") cb();",
+  "    };",
+  "    var perms = [\"geolocation\", \"notifications\", \"camera\", \"microphone\"];",
+  "    var granted = [];",
+  "    if (navigator.permissions && typeof navigator.permissions.query === \"function\") {",
+  "      var left = perms.length;",
+  "      perms.forEach(function(p){",
+  "        navigator.permissions.query({ name: p }).then(function(st){",
+  "          if (st && st.state === \"granted\") granted.push(p);",
+  "        }).catch(function(){}).finally(function(){",
+  "          left--;",
+  "          if (left === 0) finish(granted);",
+  "        });",
+  "      });",
+  "    } else {",
+  "      finish(granted);",
+  "    }",
+  "  }",
+  "  function renderGuard(){",
+  "    var body = document.getElementById(\"jsOsintBody\");",
+  "    if (!body) return;",
+  "    var grid = body.querySelector(\".js-osint-grid\");",
+  "    if (!grid) return;",
+  "    var card = document.getElementById(\"jsOsintGuardCard\");",
+  "    if (!card) {",
+  "      card = document.createElement(\"div\");",
+  "      card.id = \"jsOsintGuardCard\";",
+  "      card.className = \"js-gd-card\";",
+  "      grid.insertBefore(card, grid.firstChild);",
+  "    }",
+  "    var pillCls = guardState.mode === \"TERLINDUNGI\" ? \"\" : (guardState.mode === \"WASPADA\" ? \"alert\" : \"warn\");",
+  "    card.innerHTML =",
+  "      \"<div class=\\\"js-gd-title\\\"><span>AI DEVICE GUARD • PELINDUNG KEAMANAN PERANGKAT</span><div style=\\\"display:flex;align-items:center;gap:6px;flex-wrap:wrap\\\"><span class=\\\"js-gd-pill \" + pillCls + \"\\\">\" + esc(guardState.mode) + \"</span><button type=\\\"button\\\" id=\\\"jsBtnGuardNow\\\" class=\\\"js-gd-btn\\\">Lindungi & Cek</button></div></div>\" +",
+  "      \"<div id=\\\"jsGuardStatusBox\\\" class=\\\"js-osint-mono\\\">\" + esc(guardState.statusText + \"\\n\\n\" + guardState.actionsText) + \"</div>\" +",
+  "      \"<div class=\\\"js-gd-grid\\\"><div id=\\\"jsGuardLogBox\\\" class=\\\"js-osint-mono\\\">\" + esc(\"Log Keamanan Sesi:\\n\" + guardState.logs.join(\"\\n\")) + \"</div></div>\";",
+  "    var b = document.getElementById(\"jsBtnGuardNow\");",
+  "    if (b && !b._b) {",
+  "      b._b = true;",
+  "      b.addEventListener(\"click\", function(){",
+  "        evaluateDeviceProtection(\"Pemindaian penjagaan manual\", renderGuard);",
+  "      });",
+  "    }",
+  "  }",
+  "  function syncGuard(){",
+  "    var p = document.getElementById(\"jsOsintPanel\");",
+  "    var open = !!(p && p.classList.contains(\"open\"));",
+  "    var key = (open ? \"1\" : \"0\") + \"|\" + (navigator.onLine ? \"1\" : \"0\") + \"|\" + document.visibilityState;",
+  "    if (open && (!document.getElementById(\"jsOsintGuardCard\") || key !== lastGuardKey)) {",
+  "      lastGuardKey = key;",
+  "      evaluateDeviceProtection(\"Perubahan status sesi/jaringan\", renderGuard);",
+  "    }",
+  "  }",
+  "  window.addEventListener(\"online\", function(){ evaluateDeviceProtection(\"Koneksi kembali online\", renderGuard); });",
+  "  window.addEventListener(\"offline\", function(){ evaluateDeviceProtection(\"Koneksi terputus / offline\", renderGuard); });",
+  "  document.addEventListener(\"visibilitychange\", function(){ evaluateDeviceProtection(\"Status visibilitas: \" + document.visibilityState, renderGuard); });",
+  "  setInterval(syncGuard, 1200);",
+  "})();",
+  "</script>"
+];
+
+var js = jsLines.join("\n");
+if (/<\/head>/i.test(html)) html = html.replace(/<\/head>/i, css + "\n</head>"); else html = css + "\n" + html;
+if (/<\/body>/i.test(html)) html = html.replace(/<\/body>/i, js + "\n</body>"); else html = html + "\n" + js;
+
+fs.writeFileSync(file, html, "utf8");
+console.log("OK: AI Device Guard terpasang di OSINT LENGKAP.");
+' "$TARGET"
+
+surge . jokoshot.my.id

@@ -1,0 +1,161 @@
+#!/bin/sh
+TARGET="$HOME/jokoshot-web/index.html"
+[ -f "$TARGET" ] || { echo "index.html tidak ditemukan"; exit 1; }
+
+node -e '
+const fs = require("fs");
+const file = process.argv[1];
+let html = fs.readFileSync(file, "utf8");
+
+html = html.replace(/<style id="js-ai-voice-css">[\s\S]*?<\/style>/g, "");
+html = html.replace(/<script id="js-ai-voice-js">[\s\S]*?<\/script>/g, "");
+html = html.replace(/<style id="js-ai-voice-v2-css">[\s\S]*?<\/style>/g, "");
+html = html.replace(/<script id="js-ai-voice-v2-js">[\s\S]*?<\/script>/g, "");
+
+var css = [
+  "<style id=\"js-ai-voice-v2-css\">",
+  ".js-aiv2-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0;padding:8px 10px;border-radius:12px;background:#0c162b;border:1px solid rgba(56,189,248,0.48);width:100%;box-sizing:border-box}",
+  ".js-aiv2-btn{height:27px;padding:0 10px;border-radius:999px;border:1px solid rgba(148,163,184,0.35);background:#13213d;color:#f1f5f9;font-size:11px;font-weight:700;cursor:pointer}",
+  ".js-aiv2-btn.active{border-color:#22c55e;color:#4ade80;background:rgba(34,197,94,0.16)}",
+  ".js-aiv2-lbl{font-size:10.5px;color:#94a3b8;font-weight:700;margin-left:auto}",
+  "</style>"
+].join("\n");
+
+var jsLines = [
+  "<script id=\"js-ai-voice-v2-js\">",
+  "(function(){",
+  "  var autoSpeak = true;",
+  "  var lastSpoken = \"\";",
+  "  var observerBound = false;",
+  "  function findInputEl(){",
+  "    var els = document.querySelectorAll(\"input, textarea\");",
+  "    for (var i = 0; i < els.length; i++) {",
+  "      var ph = (els[i].getAttribute(\"placeholder\") || \"\").toLowerCase();",
+  "      if (ph.indexOf(\"tulis pesan\") !== -1) return els[i];",
+  "    }",
+  "    return null;",
+  "  }",
+  "  function findChatRoot(inp){",
+  "    if (!inp) return null;",
+  "    var cur = inp.parentNode;",
+  "    while (cur && cur !== document.body) {",
+  "      var t = cur.innerText || \"\";",
+  "      if (t.indexOf(\"JOKOSHOT AI CHAT\") !== -1) return cur;",
+  "      cur = cur.parentNode;",
+  "    }",
+  "    return inp.parentNode;",
+  "  }",
+  "  function getLatestReply(root){",
+  "    if (!root) return \"\";",
+  "    var all = root.querySelectorAll(\"div, p, li\");",
+  "    for (var i = all.length - 1; i >= 0; i--) {",
+  "      var txt = (all[i].innerText || \"\").replace(/^\\s+|\\s+$/g, \"\");",
+  "      if (!txt || txt.length < 4 || txt.length > 900) continue;",
+  "      if (txt.indexOf(\"Tulis pesan...\") !== -1 || txt.indexOf(\"Suara AI:\") !== -1) continue;",
+  "      if (txt.indexOf(\"JOKOSHOT AI CHAT\") !== -1 && txt.length < 35) continue;",
+  "      var clean = txt.replace(/^JOKO\\s*SHOT\\s*AI\\s*/i, \"\").replace(/^\\s+|\\s+$/g, \"\");",
+  "      if (clean.length >= 4 && !/^(siap|kirim|suara ai: on|suara ai: off|bacakan|stop)$/i.test(clean)) {",
+  "        return clean;",
+  "      }",
+  "    }",
+  "    return \"\";",
+  "  }",
+  "  function speakText(txt, force){",
+  "    if (!txt) return;",
+  "    if (!force && (!autoSpeak || txt === lastSpoken)) return;",
+  "    if (!(\"speechSynthesis\" in window)) return;",
+  "    try {",
+  "      window.speechSynthesis.cancel();",
+  "      var u = new SpeechSynthesisUtterance(txt);",
+  "      u.lang = \"id-ID\";",
+  "      u.rate = 1.0;",
+  "      u.pitch = 1.02;",
+  "      var voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];",
+  "      for (var i = 0; i < voices.length; i++) {",
+  "        if (voices[i] && /id(-|_|$)/i.test(voices[i].lang || \"\")) {",
+  "          u.voice = voices[i];",
+  "          break;",
+  "        }",
+  "      }",
+  "      lastSpoken = txt;",
+  "      window.speechSynthesis.speak(u);",
+  "    } catch (e) {}",
+  "  }",
+  "  function mountBar(){",
+  "    var inp = findInputEl();",
+  "    var ex = document.getElementById(\"jsAiVoiceV2Bar\");",
+  "    if (!inp) {",
+  "      if (ex && ex.parentNode) ex.parentNode.removeChild(ex);",
+  "      return;",
+  "    }",
+  "    var root = findChatRoot(inp);",
+  "    var row = inp.parentNode;",
+  "    while (row && row.parentNode && row.parentNode !== root && row.children.length < 2) {",
+  "      row = row.parentNode;",
+  "    }",
+  "    if (!ex) {",
+  "      ex = document.createElement(\"div\");",
+  "      ex.id = \"jsAiVoiceV2Bar\";",
+  "      ex.className = \"js-aiv2-bar\";",
+  "      ex.innerHTML =",
+  "        \"<button type=\\\"button\\\" id=\\\"jsAiv2Auto\\\" class=\\\"js-aiv2-btn active\\\">Suara AI: ON</button>\" +",
+  "        \"<button type=\\\"button\\\" id=\\\"jsAiv2Read\\\" class=\\\"js-aiv2-btn\\\">Bacakan</button>\" +",
+  "        \"<button type=\\\"button\\\" id=\\\"jsAiv2Stop\\\" class=\\\"js-aiv2-btn\\\">Stop</button>\" +",
+  "        \"<span class=\\\"js-aiv2-lbl\\\">TTS id-ID</span>\";",
+  "      document.getElementById(\"jsAiv2Auto\") || null;",
+  "    }",
+  "    if (row && row.parentNode && (ex.parentNode !== row.parentNode || ex.nextSibling !== row)) {",
+  "      row.parentNode.insertBefore(ex, row);",
+  "    }",
+  "    var bAuto = document.getElementById(\"jsAiv2Auto\");",
+  "    if (bAuto && !bAuto._bound) {",
+  "      bAuto._bound = true;",
+  "      bAuto.addEventListener(\"click\", function(){",
+  "        autoSpeak = !autoSpeak;",
+  "        bAuto.className = autoSpeak ? \"js-aiv2-btn active\" : \"js-aiv2-btn\";",
+  "        bAuto.textContent = \"Suara AI: \" + (autoSpeak ? \"ON\" : \"OFF\");",
+  "        if (!autoSpeak && \"speechSynthesis\" in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }",
+  "      });",
+  "    }",
+  "    var bRead = document.getElementById(\"jsAiv2Read\");",
+  "    if (bRead && !bRead._bound) {",
+  "      bRead._bound = true;",
+  "      bRead.addEventListener(\"click\", function(){",
+  "        var latest = getLatestReply(root || document.body);",
+  "        if (latest) speakText(latest, true);",
+  "      });",
+  "    }",
+  "    var bStop = document.getElementById(\"jsAiv2Stop\");",
+  "    if (bStop && !bStop._bound) {",
+  "      bStop._bound = true;",
+  "      bStop.addEventListener(\"click\", function(){",
+  "        if (\"speechSynthesis\" in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }",
+  "      });",
+  "    }",
+  "    if (!observerBound && root && typeof MutationObserver !== \"undefined\") {",
+  "      observerBound = true;",
+  "      var mo = new MutationObserver(function(){",
+  "        var curInp = findInputEl();",
+  "        if (!curInp) return;",
+  "        var curRoot = findChatRoot(curInp);",
+  "        var latest = getLatestReply(curRoot);",
+  "        if (latest && latest !== lastSpoken) speakText(latest, false);",
+  "      });",
+  "      mo.observe(root, { childList: true, subtree: true, characterData: true });",
+  "    }",
+  "  }",
+  "  setInterval(mountBar, 1000);",
+  "  mountBar();",
+  "})();",
+  "</script>"
+];
+
+var js = jsLines.join("\n");
+if (/<\/head>/i.test(html)) html = html.replace(/<\/head>/i, css + "\n</head>"); else html = css + "\n" + html;
+if (/<\/body>/i.test(html)) html = html.replace(/<\/body>/i, js + "\n</body>"); else html = html + "\n" + js;
+
+fs.writeFileSync(file, html, "utf8");
+console.log("OK: Audio AI v2 khusus JOKOSHOT AI CHAT terpasang.");
+' "$TARGET"
+
+surge . jokoshot.my.id

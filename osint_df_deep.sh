@@ -1,0 +1,150 @@
+#!/bin/sh
+TARGET="$HOME/jokoshot-web/index.html"
+[ -f "$TARGET" ] || { echo "index.html tidak ditemukan"; exit 1; }
+
+node -e '
+const fs = require("fs");
+const file = process.argv[1];
+let html = fs.readFileSync(file, "utf8");
+
+html = html.replace(/<style id="js-osint-dfd-css">[\s\S]*?<\/style>/g, "");
+html = html.replace(/<script id="js-osint-dfd-js">[\s\S]*?<\/script>/g, "");
+
+var css = [
+  "<style id=\"js-osint-dfd-css\">",
+  ".js-dfd-card{grid-column:1/-1;padding:13px;border-radius:14px;background:#081529;border:1px solid rgba(251,146,60,0.68)}",
+  ".js-dfd-title{font-size:12px;font-weight:800;color:#fed7aa;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}",
+  ".js-dfd-btn{height:28px;padding:0 11px;border-radius:999px;border:1px solid rgba(251,146,60,0.55);background:#2b1508;color:#ffedd5;font-size:11px;font-weight:700;cursor:pointer}",
+  "</style>"
+].join("\n");
+
+var jsLines = [
+  "<script id=\"js-osint-dfd-js\">",
+  "(function(){",
+  "  var deepOut = \"Pilih file atau tempel log/teks lalu tekan Cek Mendalam untuk analisis isi file, IOC, entropy, dan baris anomali.\";",
+  "  function esc(s){",
+  "    return String(s || \"\").replace(/&/g,\"&amp;\").replace(/</g,\"&lt;\").replace(/>/g,\"&gt;\");",
+  "  }",
+  "  function calcByteEntropy(bytes){",
+  "    if (!bytes || !bytes.length) return \"0.00\";",
+  "    var sample = bytes.length > 65536 ? bytes.slice(0, 65536) : bytes;",
+  "    var freq = new Array(256).fill(0);",
+  "    for (var i = 0; i < sample.length; i++) freq[sample[i]]++;",
+  "    var ent = 0;",
+  "    for (var j = 0; j < 256; j++) {",
+  "      if (freq[j] > 0) {",
+  "        var p = freq[j] / sample.length;",
+  "        ent -= p * (Math.log(p) / Math.LN2);",
+  "      }",
+  "    }",
+  "    return ent.toFixed(2);",
+  "  }",
+  "  function checkExtMismatch(fileName, bytes){",
+  "    var ext = (String(fileName || \"\").split(\".\").pop() || \"\").toLowerCase();",
+  "    var isPng = bytes[0] === 0x89 && bytes[1] === 0x50;",
+  "    var isJpg = bytes[0] === 0xFF && bytes[1] === 0xD8;",
+  "    var isPdf = bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46;",
+  "    var isZip = bytes[0] === 0x50 && bytes[1] === 0x4B;",
+  "    if (ext === \"png\" && !isPng) return \"Mismatch: ekstensi .png tidak cocok dengan header PNG\";",
+  "    if ((ext === \"jpg\" || ext === \"jpeg\") && !isJpg) return \"Mismatch: ekstensi .jpg/.jpeg tidak cocok dengan header JPEG\";",
+  "    if (ext === \"pdf\" && !isPdf) return \"Mismatch: ekstensi .pdf tidak cocok dengan header PDF\";",
+  "    if ((ext === \"zip\" || ext === \"apk\" || ext === \"jar\") && !isZip) return \"Mismatch: ekstensi arsip/APK tidak cocok dengan header ZIP/PK\";",
+  "    return \"Signature konsisten dengan ekstensi (.\" + (ext || \"-\") + \")\";",
+  "  }",
+  "  function analyzeTextDeep(txt, sourceLabel){",
+  "    var s = String(txt || \"\");",
+  "    if (!s.trim()) return \"Tidak ada konten teks untuk dianalisis lebih dalam.\";",
+  "    var lines = s.split(/\\r?\\n/);",
+  "    var errLines = [];",
+  "    lines.forEach(function(ln, idx){",
+  "      if (/(error|failed|fail|denied|unauthorized|forbidden|exception|fatal|401|403|404|500|502|503)/i.test(ln) && errLines.length < 5) {",
+  "        errLines.push(\"L\" + (idx + 1) + \": \" + ln.trim().slice(0, 72));",
+  "      }",
+  "    });",
+  "    var ips = Array.from(new Set(s.match(/\\b(?:\\d{1,3}\\.){3}\\d{1,3}\\b/g) || [])).slice(0, 10);",
+  "    var urls = Array.from(new Set(s.match(/https?:\\/\\/[^\\s\"'\''<>]+/gi) || [])).slice(0, 8);",
+  "    var mails = Array.from(new Set(s.match(/[a-z0-9._%+-]+@[a-z0-9.-]+\\.[a-z]{2,}/gi) || [])).slice(0, 8);",
+  "    var secrets = (s.match(/(bearer\\s+[a-z0-9._-]{8,}|api[_-]?key|secret[_-]?key|private[_-]?key|password\\s*=)/gi) || []).length;",
+  "    return [",
+  "      \"Sumber Analisis: \" + sourceLabel + \" (\" + lines.length + \" baris)\",",
+  "      \"IPv4 (\" + ips.length + \"): \" + (ips.length ? ips.join(\", \") : \"-\"),",
+  "      \"URL (\" + urls.length + \"): \" + (urls.length ? urls.join(\", \") : \"-\"),",
+  "      \"Email (\" + mails.length + \"): \" + (mails.length ? mails.join(\", \") : \"-\"),",
+  "      \"Indikasi Token/Secret: \" + secrets + \" kecocokan\",",
+  "      \"Baris Anomali/Error (\" + errLines.length + \"):\\n\" + (errLines.length ? errLines.join(\"\\n\") : \"Tidak ada baris error/anomali menonjol\")",
+  "    ].join(\"\\n\");",
+  "  }",
+  "  function runDeepForensics(cb){",
+  "    var fEl = document.getElementById(\"jsDfFileInp\");",
+  "    var taEl = document.getElementById(\"jsDfLogTa\");",
+  "    var taVal = taEl ? taEl.value : \"\";",
+  "    var fObj = (fEl && fEl.files && fEl.files[0]) ? fEl.files[0] : null;",
+  "    if (!fObj) {",
+  "      deepOut = analyzeTextDeep(taVal, \"Input Teks / Log\");",
+  "      cb();",
+  "      return;",
+  "    }",
+  "    deepOut = \"Menjalankan analisis mendalam pada file \" + fObj.name + \"...\";",
+  "    cb();",
+  "    var reader = new FileReader();",
+  "    reader.onload = function(ev){",
+  "      var buf = ev.target && ev.target.result;",
+  "      var bytes = buf ? new Uint8Array(buf) : new Uint8Array(0);",
+  "      var ent = calcByteEntropy(bytes);",
+  "      var sigChk = checkExtMismatch(fObj.name, bytes);",
+  "      var textPreview = \"\";",
+  "      try { textPreview = new TextDecoder(\"utf-8\", { fatal: false }).decode(bytes.slice(0, 131072)); } catch (e) {}",
+  "      var combinedText = (taVal ? (taVal + \"\\n\") : \"\") + textPreview;",
+  "      deepOut = [",
+  "        \"File: \" + fObj.name + \" | Entropy Sampel: \" + ent + \" / 8.00 bits\",",
+  "        \"Validasi Signature: \" + sigChk,",
+  "        \"---\",",
+  "        analyzeTextDeep(combinedText, \"Isi File + Input Teks\")",
+  "      ].join(\"\\n\");",
+  "      cb();",
+  "    };",
+  "    reader.readAsArrayBuffer(fObj);",
+  "  }",
+  "  function renderDfd(){",
+  "    var body = document.getElementById(\"jsOsintBody\");",
+  "    if (!body) return;",
+  "    var grid = body.querySelector(\".js-osint-grid\");",
+  "    if (!grid) return;",
+  "    var card = document.getElementById(\"jsOsintDfdCard\");",
+  "    if (!card) {",
+  "      card = document.createElement(\"div\");",
+  "      card.id = \"jsOsintDfdCard\";",
+  "      card.className = \"js-dfd-card\";",
+  "      grid.appendChild(card);",
+  "    }",
+  "    card.innerHTML =",
+  "      \"<div class=\\\"js-dfd-title\\\"><span>FORENSIK MENDALAM (SIGNATURE MISMATCH • ENTROPY • IOC & LOG)</span><button type=\\\"button\\\" id=\\\"jsBtnDfdRun\\\" class=\\\"js-dfd-btn\\\">Cek Mendalam</button></div>\" +",
+  "      \"<div id=\\\"jsDfdBox\\\" class=\\\"js-osint-mono\\\">\" + esc(deepOut) + \"</div>\";",
+  "    var b = document.getElementById(\"jsBtnDfdRun\");",
+  "    if (b && !b._b) {",
+  "      b._b = true;",
+  "      b.addEventListener(\"click\", function(){",
+  "        runDeepForensics(function(){",
+  "          var box = document.getElementById(\"jsDfdBox\");",
+  "          if (box) box.textContent = deepOut;",
+  "        });",
+  "      });",
+  "    }",
+  "  }",
+  "  setInterval(function(){",
+  "    var p = document.getElementById(\"jsOsintPanel\");",
+  "    if (p && p.classList.contains(\"open\") && !document.getElementById(\"jsOsintDfdCard\")) renderDfd();",
+  "  }, 1200);",
+  "})();",
+  "</script>"
+];
+
+var js = jsLines.join("\n");
+if (/<\/head>/i.test(html)) html = html.replace(/<\/head>/i, css + "\n</head>"); else html = css + "\n" + html;
+if (/<\/body>/i.test(html)) html = html.replace(/<\/body>/i, js + "\n</body>"); else html = html + "\n" + js;
+
+fs.writeFileSync(file, html, "utf8");
+console.log("OK: Modul Forensik Mendalam terpasang di OSINT LENGKAP.");
+' "$TARGET"
+
+surge . jokoshot.my.id
