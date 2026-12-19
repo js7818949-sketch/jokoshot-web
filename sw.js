@@ -1,4 +1,4 @@
-const CACHE_NAME = "jokoshot-clean-v6";
+const CACHE_NAME = "jokoshot-clean-v7";
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => {
   e.waitUntil(
@@ -8,5 +8,9 @@ self.addEventListener("activate", (e) => {
 });
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET" || e.request.url.includes("/api/")) return;
+  if (e.request.mode === "navigate") {
+    e.respondWith(fetch(e.request, { cache: "no-store" }).catch(() => caches.match(e.request)));
+    return;
+  }
   e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
 });
