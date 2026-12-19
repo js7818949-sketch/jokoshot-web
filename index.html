@@ -1737,6 +1737,31 @@
 </style>
 
 
+<style id="jokoshot-chat-fix">
+  .chat-controls, .ai-controls, .input-toolbar, .composer-actions {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    flex-wrap: nowrap !important;
+    width: 100% !important;
+  }
+  .chat-controls button, .ai-controls button, .input-toolbar button, .composer-actions button {
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
+  }
+  .chat-controls .send-btn, .ai-controls .send-btn, button[type="submit"] {
+    flex: 0 0 auto !important;
+    min-width: 76px !important;
+    padding: 10px 16px !important;
+    position: static !important;
+    width: auto !important;
+  }
+  textarea, input[type="text"].chat-input, .chat-input {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+</style>
 </head>
 <body>
   <header class="topbar">
