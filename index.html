@@ -7300,32 +7300,37 @@ if ("serviceWorker" in navigator) {
   })();
 </script>
 <style id="jokoshot-modern-ai">
-  /* Kapsul chat & dot-grid modern */
-  [class*="ai-chat"], [id*="ai-chat"], [class*="chat-card"], [class*="chat-panel"] {
-    border-radius: 24px !important;
+  /* Kapsul chat & bar merge lebih modern */
+  #jksMergedAiBubble,
+  [data-jks-card="ai-composer"] {
+    border-radius: 28px !important;
   }
 
-  /* Bar kontrol satu kapsul rapi */
-  form[class*="chat"], [class*="input-bar"], [class*="composer"], [class*="chat-controls"] {
+  /* Bar form input satu baris */
+  #chatForm.tg-shell {
     display: flex !important;
     align-items: center !important;
     gap: 8px !important;
-    border-radius: 999px !important;
-    padding: 8px 10px !important;
+    width: 100% !important;
   }
 
-  /* Tombol kirim: buang teks/ikon ganda di dalamnya, sisakan 1 panah bulat */
-  button[type="submit"], [class*="send"], [id*="send"] {
+  #chatInput {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+  }
+
+  /* Tombol kirim bulat panah tunggal */
+  #chatForm .tg-send,
+  button.tg-send[type="submit"] {
     position: relative !important;
-    flex: 0 0 44px !important;
-    width: 44px !important;
-    height: 44px !important;
-    min-width: 44px !important;
-    max-width: 44px !important;
+    flex: 0 0 42px !important;
+    width: 42px !important;
+    height: 42px !important;
+    min-width: 42px !important;
+    max-width: 42px !important;
     padding: 0 !important;
     border-radius: 999px !important;
     border: 0 !important;
-    overflow: hidden !important;
     font-size: 0 !important;
     line-height: 0 !important;
     color: transparent !important;
@@ -7336,40 +7341,31 @@ if ("serviceWorker" in navigator) {
     justify-content: center !important;
   }
 
-  button[type="submit"] *, [class*="send"] *, [id*="send"] * {
-    display: none !important;
-  }
-
-  button[type="submit"]::before, [class*="send"]::before, [id*="send"]::before,
-  button[type="submit"]::after, [class*="send"]::after, [id*="send"]::after {
-    content: none !important;
-    display: none !important;
-  }
-
-  button[type="submit"]::after, [class*="send"]::after, [id*="send"]::after {
+  #chatForm .tg-send::before,
+  #chatForm .tg-send::after {
     content: "\2191" !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    font-size: 20px !important;
+    font-size: 19px !important;
     line-height: 1 !important;
     font-weight: 700 !important;
     color: #ffffff !important;
   }
 
-  /* Hapus kapsul putih kosong di bawah bar kontrol (meski ada spasi/tag di dalamnya) */
-  [class*="composer"] + div,
-  [class*="input-bar"] + div,
-  [class*="chat-controls"] + div,
-  [class*="chat-box"] > div:last-child:not([class*="control"]):not([class*="input"]):not([class*="composer"]) {
+  #chatForm .tg-send::before {
+    display: none !important;
+    content: none !important;
+  }
+
+  /* Sembunyikan bar TTS tersembunyi / kapsul kosong di bawah */
+  [data-jks-card="ai-tts-bar"].jks-merged-hidden,
+  #jksMergedAiBubble + div:empty,
+  #chatForm + div:empty,
+  [data-jks-card="ai-composer"] + div {
     display: none !important;
     height: 0 !important;
     min-height: 0 !important;
     margin: 0 !important;
     padding: 0 !important;
     border: 0 !important;
-    opacity: 0 !important;
-    pointer-events: none !important;
   }
 </style>
 </body>
