@@ -7368,5 +7368,44 @@ if ("serviceWorker" in navigator) {
     border: 0 !important;
   }
 </style>
+<script id="jokoshot-tg-runtime-fix">
+  (function () {
+    function cleanChatUi() {
+      const form = document.getElementById("chatForm");
+      if (!form) return;
+
+      const btn = form.querySelector(".tg-send");
+      if (btn) {
+        btn.setAttribute("aria-label", "Kirim");
+        btn.style.width = "42px";
+        btn.style.height = "42px";
+        btn.style.minWidth = "42px";
+        btn.style.borderRadius = "999px";
+        btn.style.padding = "0";
+      }
+
+      const section = form.closest("section");
+      if (section && section.parentElement) {
+        const host = section.parentElement;
+        Array.from(host.children).forEach((el) => {
+          if (el === section) return;
+          const isBubble = el.id === "jksMergedAiBubble" || (el.className || "").includes("bubble");
+          const textLen = (el.textContent || "").trim().length;
+          const hasControl = el.querySelector("input, textarea, button, #chatViewport");
+          if (!hasControl && (textLen === 0 || (isBubble && textLen < 4))) {
+            el.style.setProperty("display", "none", "important");
+          }
+        });
+      }
+    }
+
+    cleanChatUi();
+    document.addEventListener("DOMContentLoaded", cleanChatUi);
+    new MutationObserver(cleanChatUi).observe(document.body || document.documentElement, {
+      childList: true,
+      subtree: true,
+    });
+  })();
+</script>
 </body>
 </html>
