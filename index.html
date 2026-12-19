@@ -245,29 +245,40 @@
   .brand-wrap {
     display: inline-flex;
     align-items: center;
-    gap: 9px;
+    gap: 10px;
   }
   .jok-badge {
-    width: 32px;
-    height: 32px;
-    flex: 0 0 32px;
-    border-radius: 10px;
+    position: relative;
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    border-radius: 12px;
     display: grid;
     place-items: center;
-    background: linear-gradient(135deg, #0284c7, #0f172a);
-    border: 1px solid rgba(125, 211, 252, 0.55);
-    box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
+    background: radial-gradient(circle at 30% 25%, rgba(125, 211, 252, 0.28), rgba(15, 23, 42, 0.96) 72%);
+    border: 1px solid rgba(125, 211, 252, 0.65);
+    box-shadow: 0 0 18px rgba(56, 189, 248, 0.35), inset 0 0 10px rgba(255, 255, 255, 0.16);
+    overflow: hidden;
+  }
+  .jok-badge::after {
+    content: "";
+    position: absolute;
+    inset: -120% -40%;
+    background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.55) 50%, transparent 65%);
+    animation: jokSweep 3.8s ease-in-out infinite;
   }
   .jok-badge svg {
-    width: 28px;
-    height: 28px;
+    position: relative;
+    z-index: 1;
+    width: 26px;
+    height: 26px;
     display: block;
   }
   .brand.jok-anim {
-    font-weight: 800;
-    letter-spacing: 0.08em;
+    font-weight: 850;
+    letter-spacing: 0.11em;
     font-size: 16px;
-    background: linear-gradient(90deg, #38bdf8 0%, #ffffff 35%, #7dd3fc 65%, #38bdf8 100%);
+    background: linear-gradient(90deg, #38bdf8 0%, #ffffff 38%, #bae6fd 68%, #38bdf8 100%);
     background-size: 220% 100%;
     -webkit-background-clip: text;
     background-clip: text;
@@ -275,11 +286,15 @@
     animation: jokoshotDualWave 3.2s ease-in-out infinite;
   }
   body.light .brand.jok-anim {
-    background: linear-gradient(90deg, #0284c7 0%, #38bdf8 40%, #e0f2fe 55%, #0284c7 100%);
+    background: linear-gradient(90deg, #0284c7 0%, #38bdf8 42%, #e0f2fe 56%, #0284c7 100%);
     background-size: 220% 100%;
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
+  }
+  @keyframes jokSweep {
+    0%, 65% { transform: translateX(-65%); }
+    100% { transform: translateX(65%); }
   }
   @keyframes jokoshotDualWave {
     0%   { background-position: 0% 50%; }
